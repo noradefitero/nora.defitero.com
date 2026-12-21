@@ -1,17 +1,53 @@
 {
-  "name": "nora.defitero.com",
-  "type": "module",
-  "version": "0.0.1",
-  "engines": {
-    "node": ">=22.23.4"
-  },
-  "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "astro": "astro"
-  },
-  "dependencies": {
-    "astro": "^7.5.2"
-  }
+	"name": "nora.defitero.com",
+	"type": "module",
+	"version": "0.0.1",
+	"engines": {
+		"node": ">=22.23.4"
+	},
+	"scripts": {
+		"dev": "pnpm transform-models && (pnpm watch-models & astro dev)",
+		"build": "pnpm transform-models && astro build",
+		"preview": "astro preview",
+		"astro": "astro",
+		"generate-types": "cf workers types",
+		"transform-models": "node scripts/transform-models.mjs",
+		"watch-models": "chokidar \"src/models/**/*.glb\" -c \"pnpm transform-models\""
+	},
+	"dependencies": {
+		"@astrojs/cloudflare": "^15.0.0",
+		"@astrojs/markdown-satteri": "^0.5.1",
+		"@astrojs/mdx": "^8.2.1",
+		"@astrojs/sitemap": "^3.7.8",
+		"@astrojs/svelte": "^9.1.7",
+		"@astrojs/ts-plugin": "^1.11.1",
+		"@nanostores/svelte-runes": "^1.0.1",
+		"@tailwindcss/vite": "^4.3.5",
+		"@threlte/core": "^8.6.0",
+		"@threlte/extras": "^9.21.1",
+		"@threlte/theatre": "^3.2.2",
+		"astro": "^7.5.2",
+		"cf": "^1.2.0",
+		"gsap": "^3.15.0",
+		"nanostores": "^1.5.5",
+		"opentagcloud": "^0.6.1",
+		"svelte": "^5.63.0",
+		"tailwindcss": "^4.3.5",
+		"three": "^0.185.1",
+		"typescript": "^6.0.3"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"@gltf-transform/cli": "^4.5.0",
+		"@threlte/studio": "^0.4.3",
+		"chokidar-cli": "^3.0.0",
+		"eslint": "^10.17.0",
+		"eslint-config-prettier": "^10.1.8",
+		"eslint-plugin-svelte": "^3.19.0",
+		"gltf-transform": "^0.0.1",
+		"prettier": "^3.10.3",
+		"prettier-plugin-svelte": "^4.1.0",
+		"prettier-plugin-tailwindcss": "^0.8.0",
+		"typescript-eslint": "^8.60.1"
+	}
 }

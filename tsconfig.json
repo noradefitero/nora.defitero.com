@@ -1,5 +1,25 @@
 {
-  "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"]
+	"compilerOptions": {
+		"paths": {
+			"@components/*": ["./src/components/*"],
+			"@objects/*": ["./src/components/objects/*"],
+			"@assets/*": ["./src/assets/*"],
+			"@layouts/*": ["./src/layouts/*"],
+			"@store/*": ["./src/store/*"],
+			"@styles/*": ["./src/styles/*"],
+			"@blog/*": ["./src/blog/*"]
+		},
+		"rewriteRelativeImportExtensions": true,
+		"allowJs": true,
+		"checkJs": true,
+		"esModuleInterop": true,
+		"forceConsistentCasingInFileNames": true,
+		"resolveJsonModule": true,
+		"sourceMap": true,
+		"strict": true,
+		"moduleResolution": "bundler"
+	},
+	"extends": "astro/tsconfigs/strict",
+	"include": [".astro/types.d.ts", "**/*", "./.cloudflare/types/index.d.ts"],
+	"exclude": ["dist"]
 }

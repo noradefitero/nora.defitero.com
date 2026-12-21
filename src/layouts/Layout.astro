@@ -1,23 +1,69 @@
-<!doctype html>
+---
+import '../styles/global.css'
+import GlassFilter from '@components/glass/GlassFilter.svelte'
+import GlassButton from '@components/glass/GlassButton.svelte'
+import githubIcon from '@assets/github.svg?raw'
+import linkedinIcon from '@assets/linkedin.svg?raw'
+
+interface Props {
+	title?: string
+	description?: string
+}
+
+const {
+	title = 'Nora de Fitero | Systems Developer',
+	description,
+} = Astro.props
+---
 <html lang="en">
 	<head>
+		<title>{title}</title>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
+		<link rel="sitemap" href="/sitemap-index.xml" />
+		{description ? <meta name="description" content={description} /> : null}
+
+		<!-- Open Graph tags -->
+		<!-- <meta property="og:title" content="My New Astro Website" />
+		<meta property="og:type" content="website" />
+		<!-- <meta property="og:url" content="https://www.example.com/" /> -->
+		{description ? <meta property="og:description" content={description} /> : null}
+		<!-- <meta property="og:image" content="https://www.example.com/seo-banner.webp">
+		<meta property="og:image:alt" content=""> -->
 	</head>
 	<body>
+		<header class="fixed top-4 z-10 flex h-12 w-full items-center justify-between gap-2 px-10">
+			<GlassFilter client:load radius={25}>
+				<nav class="ml-auto flex items-center gap-6 px-6">
+					<a href="/">
+						<span class="text-lg font-extralight text-primary">Home</span>
+					</a>
+					<a href="/projects">
+						<span class="text-lg font-extralight text-primary">Projects</span>
+					</a>
+					<a href="/about-me">
+						<span class="text-lg font-extralight text-primary">About Me</span>
+					</a>
+					<a href="blog">
+						<span class="text-lg font-extralight text-primary">Blog</span>
+					</a>
+					<a href="mailto:hello@nora.defitero.com">
+						<span class="text-lg font-extralight text-primary">Contact</span>
+					</a>
+				</nav>
+			</GlassFilter>
+			<a href="https://github.com/noradefitero">
+				<GlassButton client:load type="circle" width={48} height={48}>
+					<Fragment set:html={githubIcon} />
+				</GlassButton>
+			</a>
+			<a href="https://linkedin.com/in/nora-de-fitero/">
+				<GlassButton client:load type="circle" width={48} height={48}>
+					<Fragment set:html={linkedinIcon} />
+				</GlassButton>
+			</a>
+		</header>
 		<slot />
 	</body>
 </html>
-
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>

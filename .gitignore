@@ -1,6 +1,9 @@
 # build output
 dist/
 
+# generated 3D model assets
+public/models/
+
 # generated types
 .astro/
 
@@ -22,3 +25,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+.wrangler/
+worker-configuration.d.ts
+graphify-out
+.cloudflare

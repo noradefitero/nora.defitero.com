@@ -1,0 +1,46 @@
+---
+import ProjectItem from '@components/ProjectItem.svelte'
+import mlxImage1 from '@assets/projects/mlx-pge/image1.jpg'
+import mlxImage2 from '@assets/projects/mlx-pge/image2.jpg'
+import mlxImage3 from '@assets/projects/mlx-pge/image3.jpg'
+import mlxImage4 from '@assets/projects/mlx-pge/image4.jpg'
+import flyImage1 from '@assets/projects/fly-in/image1.gif'
+---
+<div class="h-min-svh flex w-full flex-col items-center justify-center pr-0">
+	<h2 class="text-7xl text-primary">Projects</h2>
+	<ProjectItem
+		client:visible
+		url="/mlx-python-game-engine"
+		title="MLX Python Game Engine"
+		description="Python library for developing video games or graphic applications with the MiniLibx from 42. The idea behind this project is to achieve an experience similar to other popular graphics engines such as Unity or Godot."
+		images={[
+			{
+				src: mlxImage4.src,
+				alt: ''
+			},
+			{
+				src: mlxImage3.src,
+				alt: ''
+			},
+			{
+				src: mlxImage2.src,
+				alt: ''
+			},
+			{
+				src: mlxImage1.src,
+				alt: ''
+			}
+		]}
+	/>
+	<ProjectItem
+		client:visible
+		title="Fly_in"
+		description="Drone traffic simulation inspired by how railway networks move."
+		images={[
+			{
+				src: flyImage1.src,
+				alt: ''
+			}
+		]}
+	/>
+</div>

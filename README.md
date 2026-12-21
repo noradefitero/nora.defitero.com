@@ -1,46 +1,34 @@
-# Astro Starter Kit: Basics
+# nora.defitero.com
 
-```sh
-pnpm create astro@latest -- --template basics
-```
+Personal portfolio site for Nora de Fitero, built with **Astro** and **Svelte islands**.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Architecture
 
-## 🚀 Project Structure
+- **Static shell in Astro**: page structure, layout, hero, and project sections are authored as `.astro` components for a mostly static HTML output.
+- **Interactive islands in Svelte**: only the interactive pieces hydrate on the client (3D scene, GSAP-driven UI, glass controls, and animated sections).
+- **Styling**: global styles are loaded from `src/styles/global.css` (Tailwind + theme/fonts).
+- **Client animation/state**: GSAP ScrollSmoother/ScrollTrigger run in a client-side Astro script; shared scroll state lives in a nanostore (`src/store/scroll.ts`).
 
-Inside of your Astro project, you'll see the following folders and files:
+## Project structure
 
 ```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+src/
+  assets/          # Images/SVG assets
+  components/      # Astro + Svelte UI components (including 3D objects)
+  layouts/         # Base Astro layout
+  pages/           # Astro routes
+  store/           # Shared client state (nanostores)
+  styles/          # Global CSS / Tailwind theme
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+## Commands
 
-## 🧞 Commands
+All commands are run from the project root:
 
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+| Command | Action |
+| :-- | :-- |
+| `pnpm install` | Install dependencies |
+| `pnpm dev` | Start local dev server |
+| `pnpm build` | Build production site to `./dist/` |
+| `pnpm preview` | Preview the production build locally |
+| `pnpm astro ...` | Run Astro CLI commands |
