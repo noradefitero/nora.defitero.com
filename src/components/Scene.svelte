@@ -18,14 +18,14 @@
 		freezeSections?: FreezeSectionProp[]
 	}
 
+	const { freezeSections = [] }: Props = $props()
+
 	interface FreezeSection {
 		element: HTMLElement
 		offset: number
 		top: number
 		bottom: number
 	}
-
-	const { freezeSections = [] }: Props = $props()
 
 	const scrollState = useStore(scroll)
 

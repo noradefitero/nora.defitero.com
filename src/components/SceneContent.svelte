@@ -12,7 +12,7 @@
 	import Ship from '@objects/Ship.svelte'
 	import Train from '@objects/Train.svelte'
 	import Railway from '@objects/Railway.svelte'
-	import Landscape from '@objects/Landscape.svelte'
+	// import Landscape from '@objects/Landscape.svelte'
 
 	const { scene, renderer } = useThrelte()
 
@@ -25,6 +25,13 @@
 	})
 </script>
 
+<SheetObject key="Camera">
+	{#snippet children({ Transform })}
+		<Transform>
+			<T.PerspectiveCamera makeDefault fov={26} near={0.1} far={2000} />
+		</Transform>
+	{/snippet}
+</SheetObject>
 <T.DirectionalLight
 	position={[176.3, 183.1, 126.1]}
 	intensity={2.2}
@@ -33,20 +40,13 @@
 	target.position={[47.3, 20.6, -220.4]}
 />
 <T.AmbientLight intensity={0.61} color="#7883a0" />
-<SheetObject key="Camera">
-	{#snippet children({ Transform })}
-		<Transform>
-			<T.PerspectiveCamera makeDefault fov={26} near={0.1} far={2000} />
-		</Transform>
-	{/snippet}
-</SheetObject>
-<Chipset />
-<Ship />
-<Station />
+<Nebula />
+<Stars />
 <Earth />
+<Station />
+<Chipset />
 <Exoplanet />
 <Railway />
 <Train />
+<Ship />
 <!-- <Landscape /> -->
-<Nebula />
-<Stars />
