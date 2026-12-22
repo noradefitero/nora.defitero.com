@@ -1,0 +1,23 @@
+---
+import { type CollectionEntry, getCollection, render } from 'astro:content'
+import Layout from '@layouts/Layout.astro'
+
+export async function getStaticPaths() {
+	const blog = await getCollection('blog')
+	return blog.map((study) => ({
+		params: { slug: study.id },
+		props: study
+	}))
+}
+type Props = CollectionEntry<'blog'>
+
+const study = Astro.props
+const { Content } = await render(study)
+---
+
+<Layout title=`${study.data.title} | Nora de Fitero` description={study.data.description}>
+	<div class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+		<h1 class="text-5xl font-display text-primary">{study.data.title}</h1>
+		<Content />
+	</div>
+</Layout>

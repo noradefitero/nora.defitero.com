@@ -15,6 +15,6 @@ const study = Astro.props;
 const { Content } = await render(study);
 ---
 
-<Layout>
+<Layout title=`${study.data.title} | Nora de Fitero` description={study.data.description}>
 	<Content />
 </Layout>
