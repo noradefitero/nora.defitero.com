@@ -14,7 +14,7 @@
 	},
 	"scripts": {
 		"dev": "pnpm transform-models && (pnpm watch-models & astro dev)",
-		"build": "pnpm transform-models && astro build",
+		"build": "astro build",
 		"preview": "astro preview",
 		"astro": "astro",
 		"generate-types": "cf workers types",
