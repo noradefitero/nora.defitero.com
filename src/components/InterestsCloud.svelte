@@ -1,16 +1,25 @@
 <script lang="ts">
+	import type { CollectionEntry } from 'astro:content'
 	import { onMount } from 'svelte'
 	import { gsap } from 'gsap'
 	import { ScrollTrigger } from 'gsap/ScrollTrigger'
-	import { TOPICS } from '../topics'
-	import { TagCloud } from 'opentagcloud'
+	import { TagCloud, type TagCloudItem } from 'opentagcloud'
+
+	interface Props {
+		topicsCollection: CollectionEntry<'topics'>[]
+	}
+
+	const { topicsCollection }: Props = $props()
 
 	const itemStyles =
 		'p-4 bg-black rounded-2xl border-black hover:bg-primary transition-all duration-700 ease-in-out'
 
-	const items = TOPICS.map((item) => ({
-		...item,
-		class: itemStyles
+	$inspect(topicsCollection)
+	const items: TagCloudItem[] = topicsCollection.map((item) => ({
+		label: item.data.title,
+		weight: item.data.weight,
+		class: itemStyles,
+		href: `/${item.collection}/${item.id}`
 	}))
 
 	let sectionElement = $state<HTMLElement>()

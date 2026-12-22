@@ -13,11 +13,11 @@
 	interface Props {
 		title: string
 		description: string
-		images: ProjectImage[]
+		images?: ProjectImage[]
 		url?: string
 	}
 
-	let { title, description, images, url }: Props = $props()
+	let { title, description, images = [], url }: Props = $props()
 
 	let groupElement: HTMLDivElement
 	let backgroundElement: HTMLDivElement
@@ -85,6 +85,7 @@
 	}
 
 	const animateImages = () => {
+		if (!imagesElement || images.length === 0) return
 		gsap.fromTo(
 			imagesElement,
 			{ xPercent: -HORIZONTAL_TRAVEL_PERCENT },
@@ -139,11 +140,13 @@
 			{/if}
 		</div>
 	</div>
-	<ul bind:this={imagesElement} class="mt-10 flex list-none gap-6">
-		{#each images as image (image.src)}
-			<li class="w-[80vw] max-w-[620px] shrink-0">
-				<img src={image.src} alt={image.alt} loading="lazy" class="block h-auto w-full object-cover" />
-			</li>
-		{/each}
-	</ul>
+	{#if images.length > 0}
+		<ul bind:this={imagesElement} class="mt-10 flex list-none gap-6">
+			{#each images as image (image.src)}
+				<li class="w-[80vw] max-w-[620px] shrink-0">
+					<img src={image.src} alt={image.alt} loading="lazy" class="block h-auto w-full object-cover" />
+				</li>
+			{/each}
+		</ul>
+	{/if}
 </div>

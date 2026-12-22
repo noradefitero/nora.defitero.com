@@ -1,21 +1,27 @@
 ---
-import Layout from '@layouts/Layout.astro'
-import Projects from '@components/Projects.astro'
-import Training from '@components/Training.svelte'
+import { getCollection } from 'astro:content'
+import LayoutHome from '@layouts/LayoutHome.astro'
+import Education from '@components/Education.svelte'
 import PinnedArrow from '@components/PinnedArrow.svelte'
 import Scene from '@components/Scene.svelte'
 import type { FreezeSectionProp } from '@components/Scene.svelte'
 import InterestsCloud  from '@components/InterestsCloud.svelte'
+import ProjectItem from '@components/ProjectItem.svelte'
+import Footer from '@components/Footer.astro'
 
-const freezeTimelineSections: FreezeSectionProp = [
+
+const freezeSections: FreezeSectionProp = [
 	{id: "projects", offset: 2000},
 	{id: "about-me", offset: 100},
 	{id: "training", offset: 0}
 ]
+const topicsCollection = await getCollection('topics')
+const educationCollection = await getCollection('education')
+const projectsCollection = await getCollection('projects')
 ---
-<Layout title="Nora de Fitero | Systems Developer">
+<LayoutHome title="Nora de Fitero | Systems Developer">
 	<div class="fixed top-0 right-0 left-0 -z-100 h-screen w-screen">
-		<Scene client:only="svelte" freezeSections={freezeTimelineSections} />
+		<Scene client:only="svelte" {freezeSections} />
 	</div>
 	<PinnedArrow client:idle to="#projects" tm_trigger="#hero" />
 	<div id="smooth-wrapper">
@@ -31,8 +37,22 @@ const freezeTimelineSections: FreezeSectionProp = [
 				<h3 class="pb-4 text-7xl font-light text-primary">Systems Developer</h3>
 			</section>
 			<div class="mt-145"></div>
-			<section id="projects">
-				<Projects />
+			<section id="projects" class="h-min-svh flex w-full flex-col items-center justify-center pr-0">
+				{projectsCollection
+					.filter((project) => project.data.showcase)
+					.sort((a, b) => a.data.order - b.data.order)
+					.map((project) => (
+						<ProjectItem
+							client:visible
+							url={`/${project.collection}/${project.id}`}
+							title={project.data.title}
+							description={project.data.description}
+							images={(project.data.images ?? []).map((image) => ({
+								src: image.src,
+								alt: project.data.title
+							}))}
+						/>
+					))}
 			</section>
 			<div class="mt-85"></div>
 			<section id="about-me" class="flex h-svh w-full flex-col items-center justify-center gap-12 md:items-end md:pr-30">
@@ -46,15 +66,16 @@ const freezeTimelineSections: FreezeSectionProp = [
 				<div class="flex w-full justify-center pt-[20svh]">
 					<h2 class="text-7xl text-primary">Interests</h2>
 				</div>
-				<InterestsCloud client:visible />
+				<InterestsCloud client:visible {topicsCollection} />
 			</section>
 			<div class="mt-145"></div>
 			<section id="training">
-				<Training client:visible  />
+				<Education client:visible {educationCollection} {projectsCollection} />
 			</section>
+			<Footer />
 		</div>
 	</div>
-</Layout>
+</LayoutHome>
 
 <script>
 	import { gsap } from 'gsap'
