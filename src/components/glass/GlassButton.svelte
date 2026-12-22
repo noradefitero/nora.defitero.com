@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import {
@@ -133,11 +134,12 @@
     }),
   );
 
-  const useBackdrop = $derived(
-    typeof window !== 'undefined' &&
-      !glass.forceFallback &&
-      supportsBackdropFilterUrl(),
-  );
+  // Enable the SVG backdrop-filter only after mount so SSR and initial
+  // hydration render the same fallback markup (avoids hydration mismatch).
+  let useBackdrop = $state(false);
+  onMount(() => {
+    useBackdrop = !glass.forceFallback && supportsBackdropFilterUrl();
+  });
 
   // Peak displacement magnitude for the per-frame scale in the animation loop.
   const maximumDisplacement = $derived.by(() => {
