@@ -3,7 +3,7 @@ import * as entrypoint from '@astrojs/cloudflare/entrypoints/server' with { type
 
 export default defineConfig({
 	worker: {
-		name: 'nora.defitero.com',
+		name: 'nora-defitero-com',
 		compatibilityDate: '2026-12-22',
 		compatibilityFlags: ['global_fetch_strictly_public'],
 		entrypoint,
