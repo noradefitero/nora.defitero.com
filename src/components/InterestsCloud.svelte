@@ -14,7 +14,6 @@
 	const itemStyles =
 		'p-4 bg-black rounded-2xl border-black hover:bg-primary transition-all duration-700 ease-in-out'
 
-	$inspect(topicsCollection)
 	const items: TagCloudItem[] = topicsCollection.map((item) => ({
 		label: item.data.title,
 		weight: item.data.weight,
@@ -50,10 +49,7 @@
 </script>
 
 <div bind:this={sectionElement} class="relative h-[180svh] w-full">
-	<div
-		bind:this={cloudElement}
-		class="flex h-svh w-full items-center justify-center"
-	>
+	<div bind:this={cloudElement} class="flex h-svh w-full items-center justify-center">
 		<div
 			class="w-4/5 font-text font-extrabold text-primary transition-all duration-700 ease-in-out"
 			style="--otc-hover-color:#1f1f22"
