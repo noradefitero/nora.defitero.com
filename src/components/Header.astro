@@ -1,0 +1,38 @@
+---
+import GlassFilter from '@components/glass/GlassFilter.svelte'
+import GlassButton from '@components/glass/GlassButton.svelte'
+import githubIcon from '@assets/github.svg?raw'
+import linkedinIcon from '@assets/linkedin.svg?raw'
+---
+
+<header class="fixed top-4 z-10 flex h-12 w-full items-center justify-between gap-2 px-10">
+	<GlassFilter client:load radius={25}>
+		<nav class="ml-auto flex items-center gap-6 px-6">
+			<a href="/">
+				<span class="text-lg font-extralight text-primary">Home</span>
+			</a>
+			<a href="/projects">
+				<span class="text-lg font-extralight text-primary">Projects</span>
+			</a>
+			<a href="/about-me">
+				<span class="text-lg font-extralight text-primary">About Me</span>
+			</a>
+			<a href="blog">
+				<span class="text-lg font-extralight text-primary">Blog</span>
+			</a>
+			<a href="mailto:hello@nora.defitero.com">
+				<span class="text-lg font-extralight text-primary">Contact</span>
+			</a>
+		</nav>
+	</GlassFilter>
+	<a href="https://github.com/noradefitero">
+		<GlassButton client:load type="circle" width={48} height={48}>
+			<Fragment set:html={githubIcon} />
+		</GlassButton>
+	</a>
+	<a href="https://linkedin.com/in/nora-de-fitero/">
+		<GlassButton client:load type="circle" width={48} height={48}>
+			<Fragment set:html={linkedinIcon} />
+		</GlassButton>
+	</a>
+</header>
