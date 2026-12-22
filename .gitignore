@@ -1,32 +1,56 @@
-# build output
-dist/
-
-# generated 3D model assets
-public/models/
-
-# generated types
-.astro/
-
-# dependencies
-node_modules/
-
-# logs
+# Logs
+logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+lerna-debug.log*
 
-# environment variables
-.env
-.env.production
+node_modules
+dist
+dist-ssr
+*.local
 
-# macOS-specific files
-.DS_Store
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
-# jetbrains setting folder
-.idea/
-
-.wrangler/
-worker-configuration.d.ts
 graphify-out
-.cloudflare
+public/models/
+.astro/
+.cloudflare/
+
+# Output
+.output
+.vercel
+.netlify
+.wrangler
+/.svelte-kit
+/build
+/static/models
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+!.env.example
+!.env.test
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+# Paraglide
+src/lib/paraglide
+project.inlang/cache/
+
+worker-configuration.d.ts
