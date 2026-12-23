@@ -144,6 +144,10 @@
     });
   });
 
+  // Only switch out of fallback once the SVG filter is actually ready.
+  // (GlassFilter needs a measured size first, so result can lag behind mount.)
+  const glassReady = $derived(useBackdrop && !!result);
+
   const fontSizeValue = $derived(
     resolveFontSize({
       ...glass,
@@ -167,16 +171,16 @@
   style:--glass-tint={glass.tint}
   style:--fallback-blur={`${glass.fallbackBlur}px`}
   style:--liquid-backdrop-filter={
-    useBackdrop ? `url(#${filterId})` : undefined
+    glassReady ? `url(#${filterId})` : undefined
   }
   style:--slot-display={glass.flexCenter ? 'flex' : 'block'}
   style:--slot-justify={glass.flexCenter ? 'center' : 'flex-start'}
   style:--slot-align={glass.flexCenter ? 'center' : 'flex-start'}
-  class:use-backdrop-filter={useBackdrop}
-  class:fallback-blur={!useBackdrop}
+  class:use-backdrop-filter={glassReady}
+  class:fallback-blur={!glassReady}
   {...rest}
 >
-  {#if useBackdrop && result}
+  {#if glassReady && result}
     <svg class="glass-filter-svg" aria-hidden="true" focusable="false">
       <defs>
         <filter
@@ -236,7 +240,11 @@
       </defs>
     </svg>
   {/if}
-  <div class="glass-inner"></div>
+  <div
+    class="glass-inner"
+    style:backdrop-filter={glassReady ? `url(#${filterId})` : undefined}
+    style:-webkit-backdrop-filter={glassReady ? `url(#${filterId})` : undefined}
+  ></div>
   {#if children}
     <div class="content-slot">
       {@render children()}
@@ -271,8 +279,8 @@
     background-color: var(--glass-tint, transparent);
   }
   .use-backdrop-filter .glass-inner {
-    backdrop-filter: var(--liquid-backdrop-filter);
     -webkit-backdrop-filter: var(--liquid-backdrop-filter);
+    backdrop-filter: var(--liquid-backdrop-filter);
   }
   .fallback-blur .glass-inner {
     backdrop-filter: blur(var(--fallback-blur, 15px)) saturate(1.2);

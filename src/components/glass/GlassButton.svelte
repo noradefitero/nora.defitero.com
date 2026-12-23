@@ -176,6 +176,9 @@
     });
   });
 
+  // Only switch out of fallback once the SVG filter is actually ready.
+  const glassReady = $derived(useBackdrop && !!filterResult);
+
   const fontSizeValue = $derived(
     resolveFontSize({
       ...glass,
@@ -386,18 +389,18 @@
   style:--glass-tint={glass.tint}
   style:--fallback-blur={`${glass.fallbackBlur}px`}
   style:--liquid-backdrop-filter={
-    useBackdrop ? `url(#${filterId})` : undefined
+    glassReady ? `url(#${filterId})` : undefined
   }
   style:transform={scaleTransform}
   style:box-shadow={shadowStyle}
-  class:use-backdrop-filter={useBackdrop}
-  class:fallback-blur={!useBackdrop}
+  class:use-backdrop-filter={glassReady}
+  class:fallback-blur={!glassReady}
   onmouseenter={onMouseEnter}
   onmouseleave={onMouseLeave}
   onmousedown={onMouseDown}
   {...rest}
 >
-  {#if useBackdrop && filterResult}
+  {#if glassReady && filterResult}
     <svg
       class="glass-filter-svg"
       aria-hidden="true"
@@ -462,7 +465,11 @@
       </defs>
     </svg>
   {/if}
-  <div class="glass-inner">
+  <div
+    class="glass-inner"
+    style:backdrop-filter={glassReady ? `url(#${filterId})` : undefined}
+    style:-webkit-backdrop-filter={glassReady ? `url(#${filterId})` : undefined}
+  >
     <div class="flex gap-4 items-center justify-center text-xl text-primary font-display font-light">
       {#if children}
         {@render children()}
@@ -505,8 +512,8 @@
     background-color: var(--glass-tint, transparent);
   }
   .use-backdrop-filter .glass-inner {
-    backdrop-filter: var(--liquid-backdrop-filter);
     -webkit-backdrop-filter: var(--liquid-backdrop-filter);
+    backdrop-filter: var(--liquid-backdrop-filter);
   }
   .fallback-blur .glass-inner {
     backdrop-filter: blur(var(--fallback-blur, 15px)) saturate(1.2);
