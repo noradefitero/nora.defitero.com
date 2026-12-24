@@ -29,6 +29,7 @@
 		"@astrojs/sitemap": "^3.7.8",
 		"@astrojs/svelte": "^9.1.7",
 		"@astrojs/ts-plugin": "^1.11.1",
+		"@flarepanel/astro": "^1.6.0",
 		"@nanostores/svelte-runes": "^1.0.1",
 		"@tailwindcss/vite": "^4.3.5",
 		"@threlte/core": "^8.6.0",
