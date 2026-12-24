@@ -4,7 +4,7 @@ import { join, extname, relative, dirname } from 'node:path'
 
 import { spawn } from 'node:child_process'
 
-const INPUT_DIR = 'src/models'
+const INPUT_DIR = 'src/assets/models'
 const OUTPUT_DIR = 'public/models'
 
 const EXTENSIONS = new Set(['.gltf', '.glb'])

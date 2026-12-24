@@ -3,7 +3,8 @@
 
 @import 'tailwindcss';
 
-@source not '../models';
+/* Evita que Tailwind escanee los GLB binarios (284MB) buscando clases. */
+@source not '../assets/models';
 
 @theme {
 	--color-primary: #e2e3f3;

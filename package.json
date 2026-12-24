@@ -19,7 +19,7 @@
 		"astro": "astro",
 		"generate-types": "cf workers types",
 		"transform-models": "node scripts/transform-models.mjs",
-		"watch-models": "chokidar \"src/models/**/*.glb\" -c \"pnpm transform-models\"",
+		"watch-models": "chokidar \"src/assets/models/**/*.glb\" -c \"pnpm transform-models\"",
 		"prepare": "husky"
 	},
 	"dependencies": {
@@ -42,7 +42,8 @@
 		"svelte": "^5.63.0",
 		"tailwindcss": "^4.3.5",
 		"three": "^0.185.1",
-		"typescript": "^6.0.3"
+		"typescript": "^6.0.3",
+		"vanilla-cookieconsent": "^3.3.1"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
