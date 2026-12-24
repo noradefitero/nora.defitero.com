@@ -10,132 +10,110 @@ const OUTPUT_DIR = 'public/models'
 const EXTENSIONS = new Set(['.gltf', '.glb'])
 
 async function findModels(dir) {
-  const entries = await readdir(dir, { withFileTypes: true })
-  const files = []
+	const entries = await readdir(dir, { withFileTypes: true })
+	const files = []
 
-  for (const entry of entries) {
-    const fullPath = join(dir, entry.name)
+	for (const entry of entries) {
+		const fullPath = join(dir, entry.name)
 
-    if (entry.isDirectory()) {
-      files.push(...(await findModels(fullPath)))
-    } else if (EXTENSIONS.has(extname(entry.name).toLowerCase())) {
-      files.push(fullPath)
-    }
-  }
+		if (entry.isDirectory()) {
+			files.push(...(await findModels(fullPath)))
+		} else if (EXTENSIONS.has(extname(entry.name).toLowerCase())) {
+			files.push(fullPath)
+		}
+	}
 
-  return files
+	return files
 }
 
 async function exists(path) {
-  try {
-    await access(path)
-    return true
-  } catch {
-    return false
-  }
+	try {
+		await access(path)
+		return true
+	} catch {
+		return false
+	}
 }
 
 function run(command, args) {
-  return new Promise((resolve, reject) => {
-    const child = spawn(command, args, {
-      stdio: 'inherit',
-      shell: true,
-    })
+	return new Promise((resolve, reject) => {
+		const child = spawn(command, args, {
+			stdio: 'inherit',
+			shell: true
+		})
 
-    child.on('close', code => {
-      if (code === 0) {
-        resolve()
-      } else {
-        reject(new Error(`gltf-transform finished with code ${code}`))
-      }
-    })
-  })
+		child.on('close', (code) => {
+			if (code === 0) {
+				resolve()
+			} else {
+				reject(new Error(`gltf-transform finished with code ${code}`))
+			}
+		})
+	})
 }
 
 async function removeEmptyDirectories(dir) {
-  if (!(await exists(dir))) {
-    return
-  }
+	if (!(await exists(dir))) {
+		return
+	}
 
-  const entries = await readdir(dir, { withFileTypes: true })
+	const entries = await readdir(dir, { withFileTypes: true })
 
-  for (const entry of entries) {
-    if (entry.isDirectory()) {
-      const subDir = join(dir, entry.name)
+	for (const entry of entries) {
+		if (entry.isDirectory()) {
+			const subDir = join(dir, entry.name)
 
-      await removeEmptyDirectories(subDir)
+			await removeEmptyDirectories(subDir)
 
-      try {
-        await rmdir(subDir)
-      } catch {}
-    }
-  }
+			try {
+				await rmdir(subDir)
+			} catch {}
+		}
+	}
 }
 
 const sourceModels = await findModels(INPUT_DIR)
 
-const sourceRelativePaths = new Set(
-  sourceModels.map(file => relative(INPUT_DIR, file)),
-)
-
-let deleted = 0
+const sourceRelativePaths = new Set(sourceModels.map((file) => relative(INPUT_DIR, file)))
 
 if (await exists(OUTPUT_DIR)) {
-  const outputModels = await findModels(OUTPUT_DIR)
-
-  for (const output of outputModels) {
-    const relativePath = relative(OUTPUT_DIR, output)
-
-    if (!sourceRelativePaths.has(relativePath)) {
-      await unlink(output)
-
-      console.log(`🗑 Eliminado: ${relativePath}`)
-
-      deleted++
-    }
-  }
+	const outputModels = await findModels(OUTPUT_DIR)
+	for (const output of outputModels) {
+		const relativePath = relative(OUTPUT_DIR, output)
+		if (!sourceRelativePaths.has(relativePath)) {
+			await unlink(output)
+			console.log(`🗑 Removed: ${relativePath}`)
+		}
+	}
 }
 
 await removeEmptyDirectories(OUTPUT_DIR)
 
-let optimized = 0
-let skipped = 0
-
 for (const input of sourceModels) {
-  const relativePath = relative(INPUT_DIR, input)
-  const output = join(OUTPUT_DIR, relativePath)
+	const relativePath = relative(INPUT_DIR, input)
+	const output = join(OUTPUT_DIR, relativePath)
 
-  if (await exists(output)) {
-    skipped++
-    continue
-  }
+	if (await exists(output)) {
+		continue
+	}
 
-  await mkdir(dirname(output), { recursive: true })
+	await mkdir(dirname(output), { recursive: true })
 
-  await run('npx', [
-    'gltf-transform',
-    'optimize',
-    input,
-    output,
-    '--simplify',
-    'false',
-    '--texture-compress',
-    'webp',
-  ])
+	await run('pnpm', [
+		'exec',
+		'gltf-transform',
+		'optimize',
+		input,
+		output,
+		'--simplify',
+		'true',
+		'--simplify-ratio',
+		'0.5',
+		'--texture-compress',
+		'webp',
+		'--texture-size',
+		'2048'
+	])
 
-  console.log(`Done: ${output}\n`)
-
-  optimized++
+	console.log(`Done: ${output}\n`)
 }
-// ✔ dedup                5ms
-// ✔ instance             0ms
-// ✔ palette              0ms
-// ✔ flatten              1ms
-// ✔ join                 28ms
-// ✔ weld                 32ms
-// ✔ simplify             45ms
-// ✔ resample             0ms
-// ✔ prune                159ms
-// ✔ sparse               18ms
-// ✔ textureCompress      938ms
-// ✔ meshopt
