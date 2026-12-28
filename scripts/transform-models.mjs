@@ -108,11 +108,11 @@ for (const input of sourceModels) {
 		'--simplify',
 		'true',
 		'--simplify-ratio',
-		'0.5',
+		'0.1',
 		'--texture-compress',
 		'webp',
 		'--texture-size',
-		'2048'
+		'2000'
 	])
 
 	console.log(`Done: ${output}\n`)
