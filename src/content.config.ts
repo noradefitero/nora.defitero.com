@@ -10,6 +10,7 @@ const blog = defineCollection({
 			description: z.string(),
 			topic: reference('topics'),
 			heroImage: image().optional(),
+			heroImageAlt: z.string().optional(),
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
 			tags: z.array(z.string()).default([]),
