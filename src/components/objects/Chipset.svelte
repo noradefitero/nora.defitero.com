@@ -1,16 +1,27 @@
 <script lang="ts">
-	import { T } from '@threlte/core'
+	import type * as THREE from 'three'
+	import type { Snippet } from 'svelte'
+	import { T, type Props } from '@threlte/core'
 	import { useGltf, useMeshopt } from '@threlte/extras'
+	import type { ThrelteGltf } from '@threlte/extras'
 	import { SheetObject } from '@threlte/theatre'
-	import type { Mesh } from 'three'
 
-	const meshoptDecoder = useMeshopt()
-	const model = useGltf('/models/chipset.glb', {
-		meshoptDecoder
-	})
+	let {
+		fallback,
+		error,
+		ref = $bindable(),
+		...props
+	}: Props<THREE.Group> & { ref?: THREE.Group; fallback?: Snippet; error?: Snippet<[{ error: Error }]> } =
+		$props()
 
-	let chipset: Mesh | undefined = $state()
+	const { load } = useGltf({ meshoptDecoder: useMeshopt() })
+	let model: Promise<ThrelteGltf<any>> | null = $state(null)
+	const handleChange = (v: unknown) => {
+		if (!model && (v as { load?: boolean })?.load)
+			setTimeout(() => (model ??= load('/models/chipset.glb').promise), 0)
+	}
 
+	let chipset: THREE.Object3D | undefined = $state()
 	let targetX = $state(0)
 	let targetY = $state(0)
 
@@ -28,17 +39,22 @@
 
 <svelte:window onmousemove={handleMouseMove} />
 
-{#if $model}
-	<SheetObject key="Chipset">
-		{#snippet children({ Transform })}
-			<Transform>
-				<T.Group>
-					<T.Mesh
-						bind:ref={chipset}
-						is={$model.scene}
-					/>
-				</T.Group>
-			</Transform>
-		{/snippet}
-	</SheetObject>
-{/if}
+<SheetObject key="Chipset" onchange={handleChange}>
+	{#snippet children({ Declare, Transform, Sync })}
+		<Declare props={{ load: false }} />
+		<Transform>
+			<T.Group bind:ref dispose={false} {...props}>
+				<Sync visible />
+				{#if model}
+					{#await model}
+						{@render fallback?.()}
+					{:then gltf}
+						<T is={gltf.scene} bind:ref={chipset} />
+					{:catch err}
+						{@render error?.({ error: err })}
+					{/await}
+				{/if}
+			</T.Group>
+		</Transform>
+	{/snippet}
+</SheetObject>

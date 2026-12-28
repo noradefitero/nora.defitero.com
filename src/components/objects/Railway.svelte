@@ -1,41 +1,61 @@
 <script lang="ts">
-	import { T } from '@threlte/core'
+	import type * as THREE from 'three'
+	import type { Snippet } from 'svelte'
+	import { T, type Props } from '@threlte/core'
 	import { useGltf, useMeshopt } from '@threlte/extras'
+	import type { ThrelteGltf } from '@threlte/extras'
 	import { SheetObject } from '@threlte/theatre'
 	import { Box3, Vector3 } from 'three'
 
-	const meshoptDecoder = useMeshopt()
-	const model = useGltf('/models/railway.glb', {
-		meshoptDecoder
-	})
+	let {
+		fallback,
+		error,
+		ref = $bindable(),
+		...props
+	}: Props<THREE.Group> & {
+		ref?: THREE.Group
+		fallback?: Snippet
+		error?: Snippet<[{ error: Error }]>
+	} = $props()
+
+	const { load } = useGltf({ meshoptDecoder: useMeshopt() })
+	let model: Promise<ThrelteGltf<any>> | null = $state(null)
+	const handleChange = (v: unknown) => {
+		if (!model && (v as { load?: boolean })?.load)
+			setTimeout(() => (model ??= load('/models/railway.glb').promise), 0)
+	}
 
 	const COUNT = 20
-
-	// Los tramos se clonan cuando el glTF ya está cargado y se montan como
-	// componentes. Las rieles del modelo corren en su eje X, así que el grupo
-	// gira 90° para que la vía quede a lo largo de Z (el eje del tren).
-	const railways = $derived.by(() => {
-		const gltf = $model
-		if (!gltf) return []
+	const railways = (gltf: ThrelteGltf<any>) => {
 		const size = new Box3().setFromObject(gltf.scene).getSize(new Vector3())
 		return Array.from({ length: COUNT }, (_, i) => {
 			const segment = gltf.scene.clone(true)
 			segment.position.x += i * size.x
 			return segment
 		})
-	})
+	}
 </script>
 
-{#if $model}
-	<SheetObject key="Railway">
-		{#snippet children({ Transform })}
-			<Transform>
-				<T.Group rotation.y={90}>
-					{#each railways as railway (railway.uuid)}
-						<T is={railway} />
-					{/each}
-				</T.Group>
-			</Transform>
-		{/snippet}
-	</SheetObject>
-{/if}
+<SheetObject key="Railway" onchange={handleChange}>
+	{#snippet children({ Declare, Transform, Sync })}
+		<Declare props={{ load: false }} />
+		<Transform>
+			<T.Group bind:ref dispose={false} {...props}>
+				<Sync visible />
+				{#if model}
+					{#await model}
+						{@render fallback?.()}
+					{:then gltf}
+						<T.Group rotation.y={90}>
+							{#each railways(gltf) as railway (railway.uuid)}
+								<T is={railway} />
+							{/each}
+						</T.Group>
+					{:catch err}
+						{@render error?.({ error: err })}
+					{/await}
+				{/if}
+			</T.Group>
+		</Transform>
+	{/snippet}
+</SheetObject>
