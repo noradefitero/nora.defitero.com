@@ -3,7 +3,7 @@
 
 @import 'tailwindcss';
 
-/* Evita que Tailwind escanee los GLB binarios (284MB) buscando clases. */
+/* Exclude GLB binaries */
 @source not '../assets/models';
 
 @theme {
