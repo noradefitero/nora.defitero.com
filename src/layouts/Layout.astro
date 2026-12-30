@@ -12,6 +12,25 @@ interface Props {
 const { title = 'Nora de Fitero | Systems Developer', description } = Astro.props
 ---
 
+<script>
+	import { gsap } from 'gsap'
+	import { ScrollSmoother } from 'gsap/ScrollSmoother'
+	import { ScrollTrigger } from 'gsap/ScrollTrigger'
+	import { scroll } from '@store/scroll'
+
+	gsap.registerPlugin(ScrollSmoother, ScrollTrigger)
+
+	gsap.context(() => {
+		ScrollSmoother.create({
+			wrapper: '#smooth-wrapper',
+			content: '#smooth-content',
+			onUpdate: (self) => {
+				scroll.set({ smoother: self, scrollTop: self.scrollTop() })
+			}
+		})
+	}, document)
+</script>
+
 <html lang="en">
 	<head>
 		<title>{title}</title>
@@ -32,7 +51,13 @@ const { title = 'Nora de Fitero | Systems Developer', description } = Astro.prop
 	</head>
 	<body>
 		<Header />
-		<slot />
-		<Footer />
+		<div id="smooth-wrapper">
+			<div id="smooth-content">
+				<main class="mt-24 mx-auto max-w-4xl px-4 py-8">
+					<slot />
+				</main>
+				<Footer />
+			</div>
+		</div>
 	</body>
 </html>
