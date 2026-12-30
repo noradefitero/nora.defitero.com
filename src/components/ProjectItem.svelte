@@ -3,7 +3,7 @@
 	import { gsap } from 'gsap'
 	import { ScrollTrigger } from 'gsap/ScrollTrigger'
 	import { CustomEase } from 'gsap/CustomEase'
-	import Button from './Button.svelte'
+	import Button from '@components/Button.svelte'
 
 	interface ProjectImage {
 		src: string
@@ -144,7 +144,12 @@
 		<ul bind:this={imagesElement} class="mt-10 flex list-none gap-6">
 			{#each images as image (image.src)}
 				<li class="w-[80vw] max-w-[620px] shrink-0">
-					<img src={image.src} alt={image.alt} loading="lazy" class="block h-auto w-full object-cover" />
+					<img
+						src={image.src}
+						alt={image.alt}
+						loading="lazy"
+						class="block h-auto w-full object-cover"
+					/>
 				</li>
 			{/each}
 		</ul>
