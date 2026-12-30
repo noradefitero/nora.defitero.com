@@ -5,77 +5,19 @@ import Education from '@components/Education.svelte'
 import PinnedArrow from '@components/PinnedArrow.svelte'
 import Scene from '@components/Scene.svelte'
 import type { FreezeSectionProp } from '@components/Scene.svelte'
-import InterestsCloud  from '@components/InterestsCloud.svelte'
+import InterestsCloud from '@components/InterestsCloud.svelte'
 import ProjectItem from '@components/ProjectItem.svelte'
 import Footer from '@components/Footer.astro'
 
-
-const freezeSections: FreezeSectionProp = [
-	{id: "projects", offset: 2000},
-	{id: "about-me", offset: 100},
-	{id: "training", offset: 0}
+const freezeSections: FreezeSectionProp[] = [
+	{ id: 'projects', topOffset: 0, bottomOffset: -1000 },
+	{ id: 'about-me', topOffset: 100, bottomOffset: -600 },
+	{ id: 'training', topOffset: 0, bottomOffset: 0 }
 ]
 const topicsCollection = await getCollection('topics')
 const educationCollection = await getCollection('education')
 const projectsCollection = await getCollection('projects')
 ---
-<LayoutHome title="Nora de Fitero | Systems Developer">
-	<div class="fixed top-0 right-0 left-0 -z-100 h-screen w-screen">
-		<Scene client:only="svelte" {freezeSections} />
-	</div>
-	<PinnedArrow client:idle to="#projects" tm_trigger="#hero" />
-	<div id="smooth-wrapper">
-		<div id="smooth-content">
-			<section
-				id="hero"
-				class="flex h-svh w-full flex-col items-center justify-center pl-0 md:items-start md:pl-[10svw]"
-			>
-				<h1 class="pl-5 text-[clamp(6rem,20svw,12rem)] leading-[clamp(6rem,20svw,12rem)] text-primary">
-					<span class="block">Nora</span>
-					<span class="block pl-8">de Fitero</span>
-				</h1>
-				<h3 class="pb-4 text-7xl font-light text-primary">Systems Developer</h3>
-			</section>
-			<div class="mt-145"></div>
-			<section id="projects" class="h-min-svh flex w-full flex-col items-center justify-center pr-0">
-				{projectsCollection
-					.filter((project) => project.data.showcase)
-					.sort((a, b) => a.data.order - b.data.order)
-					.map((project) => (
-						<ProjectItem
-							client:visible
-							url={`/${project.collection}/${project.id}`}
-							title={project.data.title}
-							description={project.data.description}
-							images={(project.data.images ?? []).map((image) => ({
-								src: image.src,
-								alt: project.data.title
-							}))}
-						/>
-					))}
-			</section>
-			<div class="mt-85"></div>
-			<section id="about-me" class="flex h-svh w-full flex-col items-center justify-center gap-12 md:items-end md:pr-30">
-				<h2 class="text-7xl text-primary">About Me</h2>
-				<p class="w-120 text-line">
-					Tengo 19 años y una ambición sin limites de aprender y crear. Mi mision es no irme de aqui hasta
-					no haber aportado mi grano de arena al progreso de la humanidad.
-				</p>
-			</section>
-			<section id="interests" class="relative w-full">
-				<div class="flex w-full justify-center pt-[20svh]">
-					<h2 class="text-7xl text-primary">Interests</h2>
-				</div>
-				<InterestsCloud client:visible {topicsCollection} />
-			</section>
-			<div class="mt-145"></div>
-			<section id="training">
-				<Education client:visible {educationCollection} {projectsCollection} />
-			</section>
-			<Footer />
-		</div>
-	</div>
-</LayoutHome>
 
 <script>
 	import { gsap } from 'gsap'
@@ -85,11 +27,79 @@ const projectsCollection = await getCollection('projects')
 
 	gsap.registerPlugin(ScrollTrigger, ScrollSmoother)
 
-	const smoother = ScrollSmoother.create({
-		wrapper: '#smooth-wrapper',
-		content: '#smooth-content',
-		onUpdate: (self) => {
-			scroll.set({ smoother: self, scrollTop: self.scrollTop() })
-		},
-	})
+	gsap.context(() => {
+		ScrollSmoother.create({
+			wrapper: '#smooth-wrapper',
+			content: '#smooth-content',
+			onUpdate: (self) => {
+				scroll.set({ smoother: self, scrollTop: self.scrollTop() })
+			}
+		})
+	}, document)
 </script>
+
+<LayoutHome title="Nora de Fitero | Systems Developer">
+	<div class="fixed top-0 right-0 left-0 -z-100 h-screen w-screen">
+		<Scene client:only="svelte" {freezeSections} />
+	</div>
+	<PinnedArrow client:idle to="#projects" tm_trigger="#hero" />
+	<div id="smooth-wrapper">
+		<div id="smooth-content">
+			<main>
+				<section
+					id="hero"
+					class="flex h-svh w-full flex-col items-center justify-center pl-0 md:items-start md:pl-[10svw]"
+				>
+					<h1 class="pl-5 text-[clamp(6rem,20svw,12rem)] leading-[clamp(6rem,20svw,12rem)] text-primary">
+						<span class="block">Nora</span>
+						<span class="block pl-8">de Fitero</span>
+					</h1>
+					<h3 class="pb-4 text-7xl font-light text-primary">Systems Developer</h3>
+				</section>
+				<div class="mt-145"></div>
+				<section
+					id="projects"
+					class="h-min-svh flex w-full flex-col items-center justify-center pr-0"
+				>
+					{projectsCollection
+						.filter((project) => project.data.showcase)
+						.sort((a, b) => a.data.order - b.data.order)
+						.map((project) => (
+							<ProjectItem
+								client:visible
+								url={`/${project.collection}/${project.id}`}
+								title={project.data.title}
+								description={project.data.description}
+								images={(project.data.images ?? []).map((image) => ({
+									src: image.src,
+									alt: project.data.title
+								}))}
+							/>
+						))}
+				</section>
+				<div class="mt-85"></div>
+				<section
+					id="about-me"
+					class="flex h-svh w-full flex-col items-center justify-center gap-12 md:items-end md:pr-30"
+				>
+					<h2 class="text-7xl text-primary">About Me</h2>
+					<p class="w-120 text-line">
+						Tengo 19 años y una ambición sin limites de aprender y crear. Mi mision es no irme de
+						aqui hasta no haber aportado mi grano de arena al progreso de la humanidad.
+					</p>
+				</section>
+				<section id="interests" class="relative w-full">
+					<div class="flex w-full justify-center pt-[20svh]">
+						<h2 class="text-7xl text-primary">Interests</h2>
+					</div>
+					<InterestsCloud client:visible {topicsCollection} />
+				</section>
+				<div class="mt-145"></div>
+				<section id="training">
+					<Education client:visible {educationCollection} {projectsCollection} />
+				</section>
+			</main>
+			<Footer />
+		</div>
+	</div>
+</LayoutHome>
