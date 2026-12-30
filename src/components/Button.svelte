@@ -1,10 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte'
 	import type { HTMLAnchorAttributes } from 'svelte/elements'
-	import { flip } from 'svelte/animate'
+	import { twMerge } from 'tailwind-merge'
 
 	type Variant = 'dark' | 'light'
-	type Slot = 'text' | 'arrow'
 
 	interface Props {
 		/** When provided the component renders as `<a>`, otherwise as `<button>`. */
@@ -48,25 +47,65 @@
 	}: Props = $props()
 
 	const isLink = $derived(href !== undefined)
-	let order = $state<Slot[]>(['text', 'arrow'])
+	let rootElement: HTMLElement | undefined = $state()
 
-	const enter = () => (order = ['arrow', 'text'])
-	const leave = () => (order = ['text', 'arrow'])
+	const running = new WeakMap<HTMLElement, Animation>()
+
+	const swapOrder = (arrowFirst: boolean) => {
+		if (!rootElement) return
+		const root = rootElement
+		const text = root.querySelector<HTMLElement>('[data-slot="text"]')
+		const arrow = root.querySelector<HTMLElement>('[data-slot="arrow"]')
+		if (!text || !arrow) return
+
+		const desiredFirst = arrowFirst ? arrow : text
+		if (root.firstElementChild === desiredFirst) return
+
+		// Medir posiciones visuales actuales (incluye transforms en curso) antes de cancelar.
+		const first = new Map<HTMLElement, DOMRect>([
+			[text, text.getBoundingClientRect()],
+			[arrow, arrow.getBoundingClientRect()]
+		])
+		running.get(text)?.cancel()
+		running.get(arrow)?.cancel()
+
+		if (arrowFirst) root.append(arrow, text)
+		else root.append(text, arrow)
+
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+		for (const el of [text, arrow]) {
+			const from = first.get(el)
+			if (!from) continue
+			const to = el.getBoundingClientRect()
+			const dx = from.left - to.left
+			const dy = from.top - to.top
+			if (!dx && !dy) continue
+
+			running.set(
+				el,
+				el.animate(
+					[{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
+					{ duration: 500, easing: 'ease-out' }
+				)
+			)
+		}
+	}
 
 	const handleEnter = (e: MouseEvent) => {
-		enter()
+		swapOrder(true)
 		onmouseenter?.(e)
 	}
 	const handleLeave = (e: MouseEvent) => {
-		leave()
+		swapOrder(false)
 		onmouseleave?.(e)
 	}
 	const handleFocus = (e: FocusEvent) => {
-		enter()
+		swapOrder(true)
 		onfocus?.(e)
 	}
 	const handleBlur = (e: FocusEvent) => {
-		leave()
+		swapOrder(false)
 		onblur?.(e)
 	}
 
@@ -79,59 +118,53 @@
 	 * text in --color-primary, hover fills with --color-primary). Pick
 	 * the variant whose color contrasts with the surrounding section.
 	 *
-	 * `base` lives on the `<a>` / `<button>` itself (border + hover bg).
-	 * `fg` lives on the inner spans (text + hover swap) — and, via
-	 * `currentColor`, also drives the arrow SVG. Keeping text off the
-	 * parent means browser-default `<a>` styling (visited color, link
-	 * blue, etc.) can never recolor our text. The two halves are mirrored
-	 * between link and button so both render identically.
+	 * All colors live on the `<a>` / `<button>` so the inner content and
+	 * arrow SVG inherit `currentColor`, and Tailwind utilities passed via
+	 * `class` can override any default. `twMerge` resolves conflicts so
+	 * caller classes always win (e.g. `mt-3` over `mt-4`).
 	 */
-	const variants: Record<Variant, { base: string; fg: string }> = {
-		dark: {
-			base: 'border-black hover:bg-black visited:border-black',
-			fg: 'text-black group-hover:text-primary visited:text-black'
-		},
-		light: {
-			base: 'border-primary hover:bg-primary visited:border-primary',
-			fg: 'text-primary group-hover:text-black visited:text-primary'
-		}
+	const variants: Record<Variant, string> = {
+		dark: 'border-black text-black visited:text-black hover:bg-black hover:text-primary',
+		light: 'border-primary text-primary visited:text-primary hover:bg-primary hover:text-black'
 	}
-	const v = $derived(variants[variant])
 
 	const baseClasses =
 		'group mt-4 inline-flex items-center gap-3 py-1 px-4 border-2 rounded-3xl font-display font-light text-xl no-underline transition-colors duration-700 ease-in-out focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-current'
 
 	const disabledClasses =
 		'disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed'
+
+	const classes = $derived(
+		twMerge(baseClasses, variants[variant], isLink ? '' : disabledClasses, className)
+	)
 </script>
 
 {#snippet body()}
-	{#each order as slot (slot)}
-		<div animate:flip={{ duration: 500 }}>
-			{#if slot === 'text'}
-				<span class="transition-colors duration-500 ease-in-out {v.fg}">
-					{@render children()}
-				</span>
-			{:else}
-				<span
-					class="arrow inline-flex h-2 items-center transition-colors duration-500 ease-in-out {v.fg}"
-					aria-hidden="true"
-				>
-					<svg width="21" height="8" viewBox="0 0 21 8" fill="none" xmlns="http://www.w3.org/2000/svg">
-						<path d="M20.3536 4.03544C20.5488 3.84018 20.5488 3.5236 20.3536 3.32833L17.1716 0.146352C16.9763 -0.0489098 16.6597 -0.0489099 16.4645 0.146352C16.2692 0.341614 16.2692 0.658197 16.4645 0.853459L19.2929 3.68189L16.4645 6.51031C16.2692 6.70558 16.2692 7.02216 16.4645 7.21742C16.6597 7.41268 16.9763 7.41268 17.1716 7.21742L20.3536 4.03544ZM0 3.68188L-4.37114e-08 4.18188L20 4.18189L20 3.68189L20 3.18189L4.37114e-08 3.18188L0 3.68188Z" fill="currentColor"/>
-					</svg>
-				</span>
-			{/if}
-		</div>
-	{/each}
+	<div data-slot="text">
+		{@render children()}
+	</div>
+	<div data-slot="arrow" class="arrow inline-flex h-[0.4em] items-center" aria-hidden="true">
+		<svg
+			class="h-full w-[1.05em]"
+			viewBox="0 0 21 8"
+			fill="none"
+			xmlns="http://www.w3.org/2000/svg"
+		>
+			<path
+				d="M20.3536 4.03544C20.5488 3.84018 20.5488 3.5236 20.3536 3.32833L17.1716 0.146352C16.9763 -0.0489098 16.6597 -0.0489099 16.4645 0.146352C16.2692 0.341614 16.2692 0.658197 16.4645 0.853459L19.2929 3.68189L16.4645 6.51031C16.2692 6.70558 16.2692 7.02216 16.4645 7.21742C16.6597 7.41268 16.9763 7.41268 17.1716 7.21742L20.3536 4.03544ZM0 3.68188L-4.37114e-08 4.18188L20 4.18189L20 3.68189L20 3.18189L4.37114e-08 3.18188L0 3.68188Z"
+				fill="currentColor"
+			/>
+		</svg>
+	</div>
 {/snippet}
 
 {#if isLink}
 	<a
+		bind:this={rootElement}
 		{href}
 		{target}
 		{rel}
-		class="{baseClasses} {v.base} {className}"
+		class={classes}
 		aria-disabled={disabled || undefined}
 		onmouseenter={handleEnter}
 		onmouseleave={handleLeave}
@@ -143,9 +176,10 @@
 	</a>
 {:else}
 	<button
+		bind:this={rootElement}
 		type="button"
 		{disabled}
-		class="{baseClasses} {v.base} {disabledClasses} {className}"
+		class={classes}
 		onmouseenter={handleEnter}
 		onmouseleave={handleLeave}
 		onfocus={handleFocus}
@@ -155,5 +189,3 @@
 		{@render body()}
 	</button>
 {/if}
-
-
