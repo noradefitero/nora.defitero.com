@@ -10,8 +10,9 @@
 	const TIMELINE_VELOCITY = 0.001
 
 	export interface FreezeSectionProp {
-		id: string,
-		offset: number
+		id: string
+		topOffset: number
+		bottomOffset: number
 	}
 
 	interface Props {
@@ -22,9 +23,8 @@
 
 	interface FreezeSection {
 		element: HTMLElement
-		offset: number
-		top: number
-		bottom: number
+		topOffset: number
+		bottomOffset: number
 	}
 
 	const scrollState = useStore(scroll)
@@ -35,35 +35,24 @@
 		sections = freezeSections.flatMap((item) => {
 			const element = document.getElementById(item.id)
 			if (!element) return []
-			const rect = element.getBoundingClientRect()
-			const top = rect.top + window.scrollY
-			return [{
-				element,
-				offset: item.offset,
-				top,
-				bottom: top + rect.height - item.offset
-			}]
-		})
-		sections.sort((a, b) => a.top - b.top)
-	}
-
-	const updateSectionBounds = () => {
-		sections = sections.map((section) => {
-			const rect = section.element.getBoundingClientRect()
-			const top = rect.top + window.scrollY
-			return {
-				...section,
-				top,
-				bottom: top + rect.height - section.offset
-			}
+			return [
+				{
+					element,
+					topOffset: item.topOffset,
+					bottomOffset: item.bottomOffset
+				}
+			]
 		})
 	}
 
 	onMount(() => {
 		initializeSections()
-		window.addEventListener('resize', updateSectionBounds)
+		const handleResize = () => {
+			sections = [...sections]
+		}
+		window.addEventListener('resize', handleResize)
 		return () => {
-			window.removeEventListener('resize', updateSectionBounds)
+			window.removeEventListener('resize', handleResize)
 		}
 	})
 
@@ -72,9 +61,22 @@
 		if (!sections.length) {
 			return scrollTop * TIMELINE_VELOCITY
 		}
+
+		// Compute bounds live so layout changes and ScrollSmoother's
+		// transform-based scrolling don't leave stale positions.
+		// Positive offsets extend the frozen range (start earlier / end later);
+		// negative offsets shrink it (start later / end earlier).
+		const ranges = sections
+			.map(({ element, topOffset, bottomOffset }) => {
+				const rect = element.getBoundingClientRect()
+				const top = Math.max(0, rect.top + scrollTop - topOffset)
+				const bottom = rect.top + scrollTop + rect.height + bottomOffset
+				return { top, end: Math.max(top, bottom) }
+			})
+			.sort((a, b) => a.top - b.top)
+
 		let frozen = 0
-		for (const { top, bottom } of sections) {
-			const end = Math.max(top, bottom)
+		for (const { top, end } of ranges) {
 			if (scrollTop <= top) break
 			frozen += Math.min(scrollTop, end) - top
 		}
