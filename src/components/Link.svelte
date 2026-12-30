@@ -51,6 +51,7 @@
 		<span
 			bind:this={underline}
 			class="pointer-events-none absolute bottom-0 left-0 h-0.5 w-full origin-left bg-current"
+			style:transform={`scaleX(${invert ? 0 : 1})`}
 			aria-hidden="true"
 		></span>
 	</a>
