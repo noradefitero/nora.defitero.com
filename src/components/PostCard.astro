@@ -1,0 +1,30 @@
+---
+import { Image } from 'astro:assets'
+interface Props {
+	title: string
+	heroImage?: string
+	heroImageAlt?: string
+	description: string
+	pubDate: Date
+	tags: string[]
+	href: string
+}
+
+const { title, heroImage, heroImageAlt, description, pubDate, tags, href }: Props = Astro.props
+---
+
+<a href={href}>
+	<div class="bg-primary backdrop-blur-md rounded-lg p-4">
+		<h3 class="text-lg font-bold text-text">{title}</h3>
+		{heroImage && <Image src={heroImage} alt={heroImageAlt || title} class="mt-2 rounded-lg" />}
+		<p class="text-sm text-muted text-black-secondary">{description}</p>
+		<div class="mt-2 flex items-center justify-between">
+			<span class="text-xs text-muted text-black-secondary">{pubDate.toLocaleDateString()}</span>
+			<div class="flex gap-2">
+				{tags.map((tag) => (
+					<span class="text-xs bg-primary/20 text-primary px-2 py-1 rounded-full">{tag}</span>
+				))}
+			</div>
+		</div>
+	</div>
+</a>
