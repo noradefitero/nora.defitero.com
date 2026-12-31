@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte'
 	import type { HTMLAnchorAttributes } from 'svelte/elements'
 	import { twMerge } from 'tailwind-merge'
+	import buttonArrow from '@assets/button_arrow.svg?raw'
 
 	type Variant = 'dark' | 'light'
 
@@ -143,18 +144,13 @@
 	<div data-slot="text">
 		{@render children()}
 	</div>
-	<div data-slot="arrow" class="arrow inline-flex h-[0.4em] items-center" aria-hidden="true">
-		<svg
-			class="h-full w-[1.05em]"
-			viewBox="0 0 21 8"
-			fill="none"
-			xmlns="http://www.w3.org/2000/svg"
-		>
-			<path
-				d="M20.3536 4.03544C20.5488 3.84018 20.5488 3.5236 20.3536 3.32833L17.1716 0.146352C16.9763 -0.0489098 16.6597 -0.0489099 16.4645 0.146352C16.2692 0.341614 16.2692 0.658197 16.4645 0.853459L19.2929 3.68189L16.4645 6.51031C16.2692 6.70558 16.2692 7.02216 16.4645 7.21742C16.6597 7.41268 16.9763 7.41268 17.1716 7.21742L20.3536 4.03544ZM0 3.68188L-4.37114e-08 4.18188L20 4.18189L20 3.68189L20 3.18189L4.37114e-08 3.18188L0 3.68188Z"
-				fill="currentColor"
-			/>
-		</svg>
+	<div
+		data-slot="arrow"
+		class="arrow inline-flex h-[0.4em] items-center [&>svg]:h-full [&>svg]:w-[1.05em] [&>svg>path]:fill-current"
+		aria-hidden="true"
+	>
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted static SVG asset -->
+		{@html buttonArrow}
 	</div>
 {/snippet}
 
