@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content'
+import { Image } from 'astro:assets'
 import LayoutHome from '@layouts/LayoutHome.astro'
 import Education from '@components/Education.svelte'
 import PinnedArrow from '@components/PinnedArrow.svelte'
@@ -71,11 +72,11 @@ const projectsCollection = await getCollection('projects')
 								url={createProjectURL(project.id)}
 								title={project.data.title}
 								description={project.data.description}
-								images={(project.data.images ?? []).map((image) => ({
-									src: image.src,
-									alt: project.data.title
-								}))}
-							/>
+							>
+								{project.data.images?.map((img) => (
+									<Image src={img} alt={project.data.title} />
+								))}
+							</ProjectItem>
 						))}
 				</section>
 				<div class="mt-85"></div>

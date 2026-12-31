@@ -1,29 +1,25 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte'
 	import { onMount } from 'svelte'
 	import { gsap } from 'gsap'
 	import { ScrollTrigger } from 'gsap/ScrollTrigger'
 	import { CustomEase } from 'gsap/CustomEase'
 	import Button from '@components/Button.svelte'
 
-	interface ProjectImage {
-		src: string
-		alt: string
-	}
-
 	interface Props {
 		title: string
 		description: string
-		images?: ProjectImage[]
 		url?: string
+		children?: Snippet
 	}
 
-	let { title, description, images = [], url }: Props = $props()
+	let { title, description, url, children }: Props = $props()
 
-	let groupElement: HTMLDivElement
-	let backgroundElement: HTMLDivElement
-	let titleElement: HTMLHeadingElement
-	let descriptionElement: HTMLParagraphElement
-	let imagesElement: HTMLUListElement
+	let groupElement = $state<HTMLDivElement>()
+	let backgroundElement = $state<HTMLDivElement>()
+	let titleElement = $state<HTMLHeadingElement>()
+	let descriptionElement = $state<HTMLParagraphElement>()
+	let childrenElement = $state<HTMLUListElement>()
 
 	// Animation values
 	const BACKGROUND_EXPANSION = 40
@@ -84,10 +80,10 @@
 			.to(descriptionElement, { opacity: 1, y: 0, ease: 'power1.out' }, 0)
 	}
 
-	const animateImages = () => {
-		if (!imagesElement || images.length === 0) return
+	const animateChildren = () => {
+		if (!childrenElement || children.length === 0) return
 		gsap.fromTo(
-			imagesElement,
+			childrenElement,
 			{ xPercent: -HORIZONTAL_TRAVEL_PERCENT },
 			{
 				xPercent: HORIZONTAL_TRAVEL_PERCENT,
@@ -109,7 +105,7 @@
 			pinSection()
 			animateTitle()
 			animateDescription()
-			animateImages()
+			animateChildren()
 		})
 
 		ScrollTrigger.refresh()
@@ -140,18 +136,9 @@
 			{/if}
 		</div>
 	</div>
-	{#if images.length > 0}
-		<ul bind:this={imagesElement} class="mt-10 flex list-none gap-6">
-			{#each images as image (image.src)}
-				<li class="w-[80vw] max-w-155 shrink-0">
-					<img
-						src={image.src}
-						alt={image.alt}
-						loading="lazy"
-						class="block h-auto w-full object-cover"
-					/>
-				</li>
-			{/each}
+	{#if children && children.length > 0}
+		<ul bind:this={childrenElement} class="mt-10 flex list-none gap-6">
+			{@render children?.()}
 		</ul>
 	{/if}
 </div>
