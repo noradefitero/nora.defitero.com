@@ -19,12 +19,12 @@ const DEFAULT_PRESET = {
 const MODEL_PRESETS = {
 	chipset: { simplifyRatio: '0.0', simplifyError: '1', textureSize: '256' },
 	earth: { simplifyRatio: '0.1', simplifyError: '0.1', textureSize: '2048' },
-	exoplanet: { simplifyRatio: '0.1', simplifyError: '0.1', textureSize: '2048' },
+	exoplanet: { simplifyRatio: '0.1', textureSize: '2048' },
 	landscape: { simplifyRatio: '0.15', textureSize: '2048' },
 	railway: { simplifyRatio: '0.1', textureSize: '1024' },
 	ship: { simplifyRatio: '0.1', textureSize: '2048' },
 	station: { simplifyRatio: '0.15', textureSize: '1024' },
-	train: { simplifyRatio: '0.4', textureSize: '1024' }
+	train: { simplifyRatio: '0.5', simplifyError: '0.0005', textureSize: '1024' }
 }
 
 function getPreset(input) {
