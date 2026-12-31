@@ -143,7 +143,7 @@
 	{#if images.length > 0}
 		<ul bind:this={imagesElement} class="mt-10 flex list-none gap-6">
 			{#each images as image (image.src)}
-				<li class="w-[80vw] max-w-[620px] shrink-0">
+				<li class="w-[80vw] max-w-155 shrink-0">
 					<img
 						src={image.src}
 						alt={image.alt}
