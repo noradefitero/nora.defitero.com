@@ -1,13 +1,65 @@
 import { readdir, mkdir, access, unlink, rmdir } from 'node:fs/promises'
-
-import { join, extname, relative, dirname } from 'node:path'
-
+import { join, extname, relative, dirname, basename } from 'node:path'
 import { spawn } from 'node:child_process'
 
 const INPUT_DIR = 'src/assets/models'
 const OUTPUT_DIR = 'public/models'
 
 const EXTENSIONS = new Set(['.gltf', '.glb'])
+
+const DEFAULT_PRESET = {
+	simplifyRatio: '0.1',
+	simplifyError: '0.001',
+	textureCompress: 'webp',
+	textureSize: '1024',
+	compress: 'meshopt'
+}
+
+const MODEL_PRESETS = {
+	chipset: { simplifyRatio: '0.0', simplifyError: '1', textureSize: '256' },
+	earth: { simplifyRatio: '0.1', simplifyError: '0.1', textureSize: '2048' },
+	exoplanet: { simplifyRatio: '0.1', simplifyError: '0.1', textureSize: '2048' },
+	landscape: { simplifyRatio: '0.15', textureSize: '2048' },
+	railway: { simplifyRatio: '0.1', textureSize: '1024' },
+	ship: { simplifyRatio: '0.1', textureSize: '2048' },
+	station: { simplifyRatio: '0.15', textureSize: '1024' },
+	train: { simplifyRatio: '0.4', textureSize: '1024' }
+}
+
+function getPreset(input) {
+	const name = basename(input, extname(input)).toLowerCase()
+	return { name, ...DEFAULT_PRESET, ...MODEL_PRESETS[name] }
+}
+
+function getOptimizeArgs(input, output) {
+	const preset = getPreset(input)
+	const args = [
+		'exec',
+		'gltf-transform',
+		'optimize',
+		input,
+		output,
+		'--simplify',
+		'true',
+		'--simplify-ratio',
+		preset.simplifyRatio,
+		'--simplify-error',
+		preset.simplifyError,
+		'--texture-compress',
+		preset.textureCompress,
+		'--texture-size',
+		preset.textureSize
+	]
+
+	if (preset.compress) {
+		args.push('--compress', preset.compress)
+	}
+	if (preset.join === false) {
+		args.push('--join', 'false')
+	}
+
+	return args
+}
 
 async function findModels(dir) {
 	const entries = await readdir(dir, { withFileTypes: true })
@@ -72,7 +124,14 @@ async function removeEmptyDirectories(dir) {
 	}
 }
 
+const args = process.argv.slice(2)
+const force = args.includes('--force')
+const only = args.filter((a) => a !== '--force').map((a) => a.toLowerCase())
+
 const sourceModels = await findModels(INPUT_DIR)
+const selectedModels = only.length
+	? sourceModels.filter((file) => only.includes(basename(file, extname(file)).toLowerCase()))
+	: sourceModels
 
 const sourceRelativePaths = new Set(sourceModels.map((file) => relative(INPUT_DIR, file)))
 
@@ -89,31 +148,22 @@ if (await exists(OUTPUT_DIR)) {
 
 await removeEmptyDirectories(OUTPUT_DIR)
 
-for (const input of sourceModels) {
+for (const input of selectedModels) {
 	const relativePath = relative(INPUT_DIR, input)
 	const output = join(OUTPUT_DIR, relativePath)
 
-	if (await exists(output)) {
+	if (!force && (await exists(output))) {
 		continue
 	}
 
 	await mkdir(dirname(output), { recursive: true })
 
-	await run('pnpm', [
-		'exec',
-		'gltf-transform',
-		'optimize',
-		input,
-		output,
-		'--simplify',
-		'true',
-		'--simplify-ratio',
-		'0.1',
-		'--texture-compress',
-		'webp',
-		'--texture-size',
-		'2000'
-	])
+	const preset = getPreset(input)
+	console.log(
+		`Optimizing: ${relativePath} (ratio=${preset.simplifyRatio}, error=${preset.simplifyError}, texture=${preset.textureSize}, compress=${preset.compress})`
+	)
+
+	await run('pnpm', getOptimizeArgs(input, output))
 
 	console.log(`Done: ${output}\n`)
 }
