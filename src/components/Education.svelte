@@ -4,6 +4,7 @@
 	import { ScrollTrigger } from 'gsap/ScrollTrigger'
 	import type { CollectionEntry } from 'astro:content'
 	import Button from './Button.svelte'
+	import { createEducationURL } from '@utils/createURL'
 
 	interface Props {
 		educationCollection: CollectionEntry<'education'>[]
@@ -123,7 +124,7 @@
 								<Button
 									class="mt-3 shrink-0"
 									variant="dark"
-									href={`/${frontStudy.collection}/${frontStudy.id}`}
+									href={createEducationURL(frontStudy.id)}
 								>
 									Learn more
 								</Button>

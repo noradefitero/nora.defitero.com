@@ -8,6 +8,7 @@ import type { FreezeSectionProp } from '@components/Scene.svelte'
 import InterestsCloud from '@components/InterestsCloud.svelte'
 import ProjectItem from '@components/ProjectItem.svelte'
 import Footer from '@components/Footer.astro'
+import { createProjectURL } from '@utils/createURL'
 
 const freezeSections: FreezeSectionProp[] = [
 	{ id: 'projects', topOffset: 0, bottomOffset: -1000 },
@@ -67,7 +68,7 @@ const projectsCollection = await getCollection('projects')
 						.map((project) => (
 							<ProjectItem
 								client:visible
-								url={`/${project.collection}/${project.id}`}
+								url={createProjectURL(project.id)}
 								title={project.data.title}
 								description={project.data.description}
 								images={(project.data.images ?? []).map((image) => ({
@@ -96,7 +97,7 @@ const projectsCollection = await getCollection('projects')
 				</section>
 				<div class="mt-145"></div>
 				<section id="training">
-					<Education client:visible {educationCollection} {projectsCollection} />
+					<Education client:visible {educationCollection} />
 				</section>
 			</main>
 			<Footer />
