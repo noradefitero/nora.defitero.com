@@ -7,7 +7,8 @@
 			"@layouts/*": ["./src/layouts/*"],
 			"@store/*": ["./src/store/*"],
 			"@styles/*": ["./src/styles/*"],
-			"@blog/*": ["./src/blog/*"]
+			"@blog/*": ["./src/blog/*"],
+			"@utils/*": ["./src/utils/*"]
 		},
 		"rewriteRelativeImportExtensions": true,
 		"allowJs": true,
