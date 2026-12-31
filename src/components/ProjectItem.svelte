@@ -19,7 +19,7 @@
 	let backgroundElement = $state<HTMLDivElement>()
 	let titleElement = $state<HTMLHeadingElement>()
 	let descriptionElement = $state<HTMLParagraphElement>()
-	let childrenElement = $state<HTMLUListElement>()
+	let childrenElement = $state<HTMLDivElement>()
 
 	// Animation values
 	const BACKGROUND_EXPANSION = 40
@@ -46,7 +46,7 @@
 
 	const animateTitle = () => {
 		const TITLE_HORIZONTAL_TRAVEL_PERCENT = 80
-		gsap.set(backgroundElement, { height: titleElement.offsetHeight })
+		gsap.set(backgroundElement, { height: () => titleElement.offsetHeight })
 		gsap.fromTo(
 			titleElement,
 			{ xPercent: TITLE_HORIZONTAL_TRAVEL_PERCENT },
@@ -57,7 +57,8 @@
 					trigger: titleElement,
 					start: 'top 150%',
 					end: 'bottom -50%',
-					scrub: 0.6
+					scrub: 0.6,
+					invalidateOnRefresh: true
 				}
 			}
 		)
@@ -65,7 +66,7 @@
 
 	const animateDescription = () => {
 		gsap.set(descriptionElement, { opacity: 0, y: -DESCRIPTION_OFFSET })
-		const expandedHeight =
+		const expandedHeight = () =>
 			titleElement.offsetHeight + descriptionElement.offsetHeight + BACKGROUND_EXPANSION
 		gsap
 			.timeline({
@@ -73,7 +74,8 @@
 					trigger: titleElement,
 					start: 'top 65%',
 					end: 'top 45%',
-					scrub: true
+					scrub: true,
+					invalidateOnRefresh: true
 				}
 			})
 			.to(backgroundElement, { height: expandedHeight, ease: 'power1.out' }, 0)
@@ -115,7 +117,7 @@
 
 <div
 	bind:this={groupElement}
-	class="flex h-svh w-full flex-col items-center justify-center overflow-hidden"
+	class="flex min-h-svh w-full flex-col items-center justify-center overflow-x-clip"
 >
 	<div
 		bind:this={backgroundElement}
@@ -132,13 +134,13 @@
 				{description}
 			</p>
 			{#if url}
-				<Button href={url} variant="dark">Take a Closer Look</Button>
+				<Button href={url} variant="dark">Learn more about {title}</Button>
 			{/if}
 		</div>
 	</div>
 	{#if children && children.length > 0}
-		<ul bind:this={childrenElement} class="mt-10 flex list-none gap-6">
+		<div bind:this={childrenElement} class="mt-10">
 			{@render children?.()}
-		</ul>
+		</div>
 	{/if}
 </div>
