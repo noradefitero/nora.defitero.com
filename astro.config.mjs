@@ -24,6 +24,20 @@ export default defineConfig({
 		plugins: [tailwindcss()]
 	},
 
-	integrations: [svelte(), sitemap(), mdx(), transformModels()],
+	integrations: [
+		svelte(),
+		sitemap(),
+		mdx(),
+		transformModels(),
+		(await import('@playform/compress')).default({
+			JavaScript: {
+				terser: {
+					compress: {
+						inline: true
+					}
+				}
+			}
+		})
+	],
 	adapter: cloudflare()
 })
