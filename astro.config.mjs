@@ -5,13 +5,14 @@ import svelte from '@astrojs/svelte'
 import cloudflare from '@astrojs/cloudflare'
 import sitemap from '@astrojs/sitemap'
 import mdx from '@astrojs/mdx'
+import { transformModels } from './scripts/transform-models.mjs'
 
-function transformModels() {
+function transformModelsIntegration() {
 	return {
 		name: 'transform-models',
 		hooks: {
 			'astro:build:start': async () => {
-				await import('./scripts/transform-models.mjs')
+				await transformModels()
 			}
 		}
 	}
@@ -28,7 +29,7 @@ export default defineConfig({
 		svelte(),
 		sitemap(),
 		mdx(),
-		transformModels(),
+		transformModelsIntegration(),
 		(await import('@playform/compress')).default({
 			JavaScript: {
 				terser: {

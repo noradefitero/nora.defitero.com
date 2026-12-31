@@ -1,6 +1,7 @@
 import { readdir, mkdir, access, unlink, rmdir } from 'node:fs/promises'
-import { join, extname, relative, dirname, basename } from 'node:path'
+import { join, extname, relative, dirname, basename, resolve } from 'node:path'
 import { spawn } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 
 const INPUT_DIR = 'src/assets/models'
 const OUTPUT_DIR = 'public/models'
@@ -124,46 +125,53 @@ async function removeEmptyDirectories(dir) {
 	}
 }
 
-const args = process.argv.slice(2)
-const force = args.includes('--force')
-const only = args.filter((a) => a !== '--force').map((a) => a.toLowerCase())
+export async function transformModels({ force = false, only = [] } = {}) {
+	const filter = only.map((name) => name.toLowerCase())
+	const sourceModels = await findModels(INPUT_DIR)
+	const selectedModels = filter.length
+		? sourceModels.filter((file) => filter.includes(basename(file, extname(file)).toLowerCase()))
+		: sourceModels
 
-const sourceModels = await findModels(INPUT_DIR)
-const selectedModels = only.length
-	? sourceModels.filter((file) => only.includes(basename(file, extname(file)).toLowerCase()))
-	: sourceModels
+	const sourceRelativePaths = new Set(sourceModels.map((file) => relative(INPUT_DIR, file)))
 
-const sourceRelativePaths = new Set(sourceModels.map((file) => relative(INPUT_DIR, file)))
-
-if (await exists(OUTPUT_DIR)) {
-	const outputModels = await findModels(OUTPUT_DIR)
-	for (const output of outputModels) {
-		const relativePath = relative(OUTPUT_DIR, output)
-		if (!sourceRelativePaths.has(relativePath)) {
-			await unlink(output)
-			console.log(`🗑 Removed: ${relativePath}`)
+	if (await exists(OUTPUT_DIR)) {
+		const outputModels = await findModels(OUTPUT_DIR)
+		for (const output of outputModels) {
+			const relativePath = relative(OUTPUT_DIR, output)
+			if (!sourceRelativePaths.has(relativePath)) {
+				await unlink(output)
+				console.log(`🗑 Removed: ${relativePath}`)
+			}
 		}
+	}
+
+	await removeEmptyDirectories(OUTPUT_DIR)
+
+	for (const input of selectedModels) {
+		const relativePath = relative(INPUT_DIR, input)
+		const output = join(OUTPUT_DIR, relativePath)
+
+		if (!force && (await exists(output))) {
+			continue
+		}
+
+		await mkdir(dirname(output), { recursive: true })
+
+		const preset = getPreset(input)
+		console.log(
+			`Optimizing: ${relativePath} (ratio=${preset.simplifyRatio}, error=${preset.simplifyError}, texture=${preset.textureSize}, compress=${preset.compress})`
+		)
+
+		await run('pnpm', getOptimizeArgs(input, output))
+
+		console.log(`Done: ${output}\n`)
 	}
 }
 
-await removeEmptyDirectories(OUTPUT_DIR)
-
-for (const input of selectedModels) {
-	const relativePath = relative(INPUT_DIR, input)
-	const output = join(OUTPUT_DIR, relativePath)
-
-	if (!force && (await exists(output))) {
-		continue
-	}
-
-	await mkdir(dirname(output), { recursive: true })
-
-	const preset = getPreset(input)
-	console.log(
-		`Optimizing: ${relativePath} (ratio=${preset.simplifyRatio}, error=${preset.simplifyError}, texture=${preset.textureSize}, compress=${preset.compress})`
-	)
-
-	await run('pnpm', getOptimizeArgs(input, output))
-
-	console.log(`Done: ${output}\n`)
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	const args = process.argv.slice(2)
+	await transformModels({
+		force: args.includes('--force'),
+		only: args.filter((arg) => arg !== '--force')
+	})
 }
