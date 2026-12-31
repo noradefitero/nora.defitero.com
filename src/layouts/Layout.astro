@@ -34,11 +34,11 @@ const { title = 'Nora de Fitero | Systems Developer', description } = Astro.prop
 <html lang="en">
 	<head>
 		<title>{title}</title>
+		{description ? <meta name="description" content={description} /> : null}
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="sitemap" href="/sitemap-index.xml" />
-		{description ? <meta name="description" content={description} /> : null}
 
 		<!-- Open Graph tags -->
 		<!-- <meta property="og:title" content="My New Astro Website" />
