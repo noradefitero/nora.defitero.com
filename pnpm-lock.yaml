@@ -467,6 +467,9 @@ packages:
       '@astrojs/markdown-remark':
         optional: true
 
+  '@astrojs/partytown@2.1.9':
+    resolution: {integrity: sha512-jAywLxinR9XRHH8NB4AOJL0cohFlqX+VWEsC9WUWTWNxfDun774rpi8DMaXPOieGjuAOSkr2BM5ejcdY/eZhsQ==}
+
   '@astrojs/prism@4.1.2':
     resolution: {integrity: sha512-jMrUEpFDarDO1KWPvVc9eSa8DSfwBlwEOHwX+8zvZQpiqXRGDxFnOXHsYqV6DP7w+0qIgTr98gS1GdQlm8ypWg==}
     engines: {node: '>=22.23.4'}
@@ -1371,6 +1374,11 @@ packages:
 
   '@prettier/parse-srcset@3.1.0':
     resolution: {integrity: sha512-FIRv2rZotO9NP/r66taYqD1zICpPiBbrECqjKV/xqNotqDxF7fLzzUeK+1RSRx9Tenk0DajR/GcRmTJ2qtHaKQ==}
+
+  '@qwik.dev/partytown@1.0.7':
+    resolution: {integrity: sha512-jDPtYrMLPZETqomoGanHQbMF1pYV9JS3VUQ3VJwcPuTB5fnluHQOqVTicpv0D8EfRMXtkvXU6acqMDRhk7ZLTw==}
+    engines: {node: '>=18.0.0'}
+    hasBin: true
 
   '@rolldown/binding-android-arm-eabi@1.4.0':
     resolution: {integrity: sha512-XvouOmCwiV6erLhn4u3gtzT3RE/tXmtG+0HS4r7t1sbUmSLzK4ZUsi8/dexfb/jGEgmjdh+9vWjsOz6pjpHw0Q==}
@@ -4667,6 +4675,11 @@ snapshots:
       astro: 7.5.2(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)
       es-module-lexer: 3.0.6
 
+  '@astrojs/partytown@2.1.9':
+    dependencies:
+      '@qwik.dev/partytown': 1.0.7
+      mrmime: 2.0.1
+
   '@astrojs/prism@4.1.2':
     dependencies:
       prismjs: 1.30.0
@@ -5572,6 +5585,8 @@ snapshots:
   '@poppinss/exception@1.2.3': {}
 
   '@prettier/parse-srcset@3.1.0': {}
+
+  '@qwik.dev/partytown@1.0.7': {}
 
   '@rolldown/binding-android-arm-eabi@1.4.0':
     optional: true
