@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config'
+import { defineConfig, fontProviders } from 'astro/config'
 import tailwindcss from '@tailwindcss/vite'
 import svelte from '@astrojs/svelte'
 import cloudflare from '@astrojs/cloudflare'
@@ -24,7 +24,26 @@ export default defineConfig({
 	vite: {
 		plugins: [tailwindcss()]
 	},
-
+	fonts: [
+		{
+			name: 'Matangi',
+			cssVariable: '--font-display',
+			provider: fontProviders.fontsource(),
+			weights: [300, 400, 700],
+			styles: ['normal'],
+			subsets: ['latin'],
+			formats: ['woff2']
+		},
+		{
+			name: 'Raleway',
+			cssVariable: '--font-text',
+			provider: fontProviders.fontsource(),
+			weights: [300, 400, 500, 700],
+			styles: ['normal'],
+			subsets: ['latin'],
+			formats: ['woff2']
+		}
+	],
 	integrations: [
 		svelte(),
 		sitemap(),

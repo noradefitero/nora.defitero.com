@@ -8,8 +8,11 @@
 	--color-line: #afb0c0;
 	--color-black: #1f1f22;
 	--color-black-secondary: #4e4e4e;
-	--font-display: 'Matangi', sans-serif;
-	--font-text: 'Raleway', sans-serif;
+}
+
+@theme inline {
+	--font-display: var(--font-display);
+	--font-text: var(--font-text);
 }
 
 h1,
@@ -18,7 +21,7 @@ h3,
 h4,
 h5,
 h6 {
-	font-family: 'Matangi', sans-serif;
+	font-family: var(--font-display), sans-serif;
 }
 
 h1 {
@@ -29,11 +32,6 @@ h2,
 h3 {
 	font-weight: 200;
 }
-
 p {
-	font-family: 'Raleway', sans-serif;
-}
-
-body {
-	background-color: #1f1f22;
+	font-family: var(--font-text), sans-serif;
 }
