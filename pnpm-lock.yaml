@@ -175,6 +175,9 @@ importers:
       '@astrojs/mdx':
         specifier: ^8.2.1
         version: 8.2.1(@astrojs/markdown-satteri@0.5.1)(astro@7.5.2(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(jiti@2.7.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
+      '@astrojs/partytown':
+        specifier: ^2.1.9
+        version: 2.1.9
       '@astrojs/sitemap':
         specifier: ^3.7.8
         version: 3.7.8
