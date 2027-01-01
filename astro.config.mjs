@@ -7,6 +7,8 @@ import sitemap from '@astrojs/sitemap'
 import mdx from '@astrojs/mdx'
 import { transformModels } from './scripts/transform-models.mjs'
 
+import partytown from '@astrojs/partytown'
+
 function transformModelsIntegration() {
 	return {
 		name: 'transform-models',
@@ -56,6 +58,11 @@ export default defineConfig({
 						inline: true
 					}
 				}
+			}
+		}),
+		partytown({
+			config: {
+				forward: ['dataLayer.push']
 			}
 		})
 	],
